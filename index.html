@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TODO App</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-theme="light">
+
+  <!-- ========== SIDEBAR ========== -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <span class="logo">✓ TODO</span>
+      <button class="theme-toggle" id="themeToggle" title="テーマ切替">🌙</button>
+    </div>
+
+    <nav class="nav">
+      <p class="nav-label">表示</p>
+      <button class="nav-item active" data-filter="all">
+        <span class="nav-icon">📋</span> すべて
+        <span class="badge" id="badge-all">0</span>
+      </button>
+      <button class="nav-item" data-filter="today">
+        <span class="nav-icon">📅</span> 今日
+        <span class="badge" id="badge-today">0</span>
+      </button>
+      <button class="nav-item" data-filter="upcoming">
+        <span class="nav-icon">🔮</span> 予定
+        <span class="badge" id="badge-upcoming">0</span>
+      </button>
+      <button class="nav-item" data-filter="overdue">
+        <span class="nav-icon">🔥</span> 期限切れ
+        <span class="badge" id="badge-overdue">0</span>
+      </button>
+      <button class="nav-item" data-filter="completed">
+        <span class="nav-icon">✅</span> 完了済み
+        <span class="badge" id="badge-completed">0</span>
+      </button>
+
+      <p class="nav-label">優先度</p>
+      <button class="nav-item" data-filter="priority-high">
+        <span class="priority-dot high"></span> 高
+        <span class="badge" id="badge-priority-high">0</span>
+      </button>
+      <button class="nav-item" data-filter="priority-medium">
+        <span class="priority-dot medium"></span> 中
+        <span class="badge" id="badge-priority-medium">0</span>
+      </button>
+      <button class="nav-item" data-filter="priority-low">
+        <span class="priority-dot low"></span> 低
+        <span class="badge" id="badge-priority-low">0</span>
+      </button>
+
+      <p class="nav-label">カテゴリ</p>
+      <div id="categoryList"></div>
+      <button class="add-category-btn" id="addCategoryBtn">+ カテゴリ追加</button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="progress-area">
+        <div class="progress-label">
+          <span>本日の進捗</span>
+          <span id="progressText">0%</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ========== MAIN ========== -->
+  <main class="main">
+    <header class="main-header">
+      <div class="header-left">
+        <h1 class="view-title" id="viewTitle">すべてのタスク</h1>
+        <span class="task-count" id="taskCount">0 件</span>
+      </div>
+      <div class="header-right">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="searchInput" placeholder="タスクを検索..." />
+        </div>
+        <div class="sort-select-wrapper">
+          <select id="sortSelect">
+            <option value="created">作成日</option>
+            <option value="due">期限日</option>
+            <option value="priority">優先度</option>
+            <option value="title">タイトル</option>
+          </select>
+        </div>
+      </div>
+    </header>
+
+    <!-- Quick Add -->
+    <div class="quick-add-bar">
+      <button class="quick-add-icon">+</button>
+      <input
+        type="text"
+        id="quickAddInput"
+        placeholder="新しいタスクを追加... (Enterで追加)"
+        maxlength="200"
+      />
+      <button class="btn btn-primary" id="openModalBtn">詳細設定</button>
+    </div>
+
+    <!-- Task List -->
+    <div class="task-list" id="taskList">
+      <div class="empty-state" id="emptyState">
+        <div class="empty-icon">🎉</div>
+        <p class="empty-title">タスクはありません</p>
+        <p class="empty-sub">上のフォームからタスクを追加してください</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- ========== MODAL ========== -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <h2 id="modalTitle">タスクを追加</h2>
+        <button class="modal-close" id="modalClose" aria-label="閉じる">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="taskTitle">タイトル <span class="required">*</span></label>
+          <input type="text" id="taskTitle" placeholder="タスクのタイトル" maxlength="200" />
+        </div>
+        <div class="form-group">
+          <label for="taskNote">メモ</label>
+          <textarea id="taskNote" placeholder="詳細メモ（任意）" rows="3"></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="taskPriority">優先度</label>
+            <select id="taskPriority">
+              <option value="medium">中</option>
+              <option value="high">高</option>
+              <option value="low">低</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="taskCategory">カテゴリ</label>
+            <select id="taskCategory">
+              <option value="">なし</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="taskDueDate">期限日</label>
+            <input type="date" id="taskDueDate" />
+          </div>
+          <div class="form-group">
+            <label for="taskDueTime">期限時刻</label>
+            <input type="time" id="taskDueTime" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>サブタスク</label>
+          <div class="subtask-input-row">
+            <input type="text" id="subtaskInput" placeholder="サブタスクを追加..." maxlength="100" />
+            <button class="btn btn-secondary" id="addSubtaskBtn">追加</button>
+          </div>
+          <ul class="subtask-list" id="subtaskList"></ul>
+        </div>
+        <div class="form-group">
+          <label for="taskTags">タグ（カンマ区切り）</label>
+          <input type="text" id="taskTags" placeholder="work, urgent, idea" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="cancelBtn">キャンセル</button>
+        <button class="btn btn-primary" id="saveTaskBtn">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Category Modal -->
+  <div class="modal-overlay" id="categoryModalOverlay">
+    <div class="modal modal-sm" id="categoryModal">
+      <div class="modal-header">
+        <h2>カテゴリ追加</h2>
+        <button class="modal-close" id="categoryModalClose">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="categoryName">名前</label>
+          <input type="text" id="categoryName" placeholder="カテゴリ名" maxlength="30" />
+        </div>
+        <div class="form-group">
+          <label>アイコン</label>
+          <div class="emoji-picker" id="emojiPicker"></div>
+        </div>
+        <div class="form-group">
+          <label>カラー</label>
+          <div class="color-picker" id="colorPicker"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="cancelCategoryBtn">キャンセル</button>
+        <button class="btn btn-primary" id="saveCategoryBtn">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Confirm Modal -->
+  <div class="modal-overlay" id="deleteModalOverlay">
+    <div class="modal modal-sm" id="deleteModal">
+      <div class="modal-header">
+        <h2>確認</h2>
+        <button class="modal-close" id="deleteModalClose">×</button>
+      </div>
+      <div class="modal-body">
+        <p>このタスクを削除しますか？<br>この操作は元に戻せません。</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="cancelDeleteBtn">キャンセル</button>
+        <button class="btn btn-danger" id="confirmDeleteBtn">削除</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
